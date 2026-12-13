@@ -1,5 +1,6 @@
 class ApplicationController < ActionController::API
   include Authentication
+  include PaginatedResponses
 
   rescue_from ActiveRecord::RecordInvalid do |e|
     render json: { error: "validation_failed", details: e.record.errors.to_hash }, status: :unprocessable_entity

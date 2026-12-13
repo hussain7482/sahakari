@@ -9,7 +9,7 @@ class UsersTest < ActionDispatch::IntegrationTest
     get "/users", headers: @admin_headers
 
     assert_response :success
-    usernames = response.parsed_body.pluck("username")
+    usernames = response.parsed_body["data"].pluck("username")
     assert_includes usernames, "sunrise.cashier"
     assert_not_includes usernames, "lakeview.admin"
   end
@@ -107,6 +107,6 @@ class UsersTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_equal [ roles(:sunrise_admin), roles(:sunrise_cashier), roles(:sunrise_staff_manager) ].map(&:id).sort,
-                 response.parsed_body.pluck("id").sort
+                 response.parsed_body["data"].pluck("id").sort
   end
 end

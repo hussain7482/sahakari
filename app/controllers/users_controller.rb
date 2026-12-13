@@ -3,7 +3,7 @@ class UsersController < AuthenticatedController
 
   def index
     authorize User
-    render json: policy_scope(User).includes(:role).order(:username).map { |user| user_json(user) }
+    render_paginated(policy_scope(User).includes(:role).order(:username)) { |user| user_json(user) }
   end
 
   def show
