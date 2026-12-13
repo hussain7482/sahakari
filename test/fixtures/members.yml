@@ -1,0 +1,23 @@
+sunrise_ramesh:
+  society: sunrise
+  member_number: M-0001
+  full_name: Ramesh Patil
+  guardian_name: Suresh Patil
+  phone: "9876543210"
+  aadhaar_number: "123456789012"
+  pan_number: ABCDE1234F
+  joined_on: 2026-04-10
+
+sunrise_lata:
+  society: sunrise
+  member_number: M-0002
+  full_name: Lata Deshmukh
+  phone: "9123456780"
+  joined_on: 2026-05-02
+
+lakeview_sita:
+  society: lakeview
+  member_number: M-0001
+  full_name: Sita Kulkarni
+  aadhaar_number: "999988887777"
+  joined_on: 2026-04-15

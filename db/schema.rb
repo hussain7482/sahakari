@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_11_080005) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_13_065323) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -31,6 +31,33 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_080005) do
     t.index ["society_id", "ledger_type"], name: "index_ledgers_on_society_id_and_ledger_type"
     t.index ["society_id", "subtype"], name: "index_ledgers_on_society_id_and_subtype"
     t.index ["society_id"], name: "index_ledgers_on_society_id"
+  end
+
+  create_table "members", force: :cascade do |t|
+    t.bigint "society_id", null: false
+    t.string "member_number", null: false
+    t.string "full_name", null: false
+    t.string "guardian_name"
+    t.date "date_of_birth"
+    t.string "gender"
+    t.string "phone"
+    t.string "email"
+    t.text "address"
+    t.string "pincode"
+    t.string "aadhaar_number"
+    t.string "pan_number"
+    t.string "nominee_name"
+    t.string "nominee_relation"
+    t.date "joined_on", null: false
+    t.string "status", default: "active", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["society_id", "aadhaar_number"], name: "index_members_on_society_id_and_aadhaar_number", unique: true, where: "(aadhaar_number IS NOT NULL)"
+    t.index ["society_id", "member_number"], name: "index_members_on_society_id_and_member_number", unique: true
+    t.index ["society_id", "pan_number"], name: "index_members_on_society_id_and_pan_number", unique: true, where: "(pan_number IS NOT NULL)"
+    t.index ["society_id", "phone"], name: "index_members_on_society_id_and_phone"
+    t.index ["society_id", "status"], name: "index_members_on_society_id_and_status"
+    t.index ["society_id"], name: "index_members_on_society_id"
   end
 
   create_table "number_sequences", force: :cascade do |t|
@@ -129,6 +156,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_080005) do
   end
 
   add_foreign_key "ledgers", "societies"
+  add_foreign_key "members", "societies"
   add_foreign_key "number_sequences", "societies"
   add_foreign_key "rate_slabs", "societies"
   add_foreign_key "roles", "societies"

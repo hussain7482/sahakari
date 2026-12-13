@@ -9,6 +9,7 @@ Rails.application.routes.draw do
     resource :password_reset, only: :create, module: :users
   end
   resources :roles, only: :index
+  resources :members, only: %i[index show create update]
 
   # Our own team: sign in, then create and manage societies.
   namespace :platform do

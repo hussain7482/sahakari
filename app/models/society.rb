@@ -4,6 +4,7 @@ class Society < ApplicationRecord
   has_many :ledgers, dependent: :restrict_with_error
   has_many :number_sequences, dependent: :restrict_with_error
   has_many :rate_slabs, dependent: :restrict_with_error
+  has_many :members, dependent: :restrict_with_error
 
   normalizes :code, with: ->(code) { code.to_s.strip.downcase }
 

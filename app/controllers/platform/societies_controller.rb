@@ -8,7 +8,7 @@ module Platform
     ].freeze
 
     def index
-      render json: Society.order(:name).map { |s| serialize(s) }
+      render_paginated(Society.order(:name)) { |society| serialize(society) }
     end
 
     def show
