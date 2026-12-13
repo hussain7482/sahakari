@@ -1,0 +1,21 @@
+sunrise_admin:
+  society: sunrise
+  name: Admin
+  system: true
+  permissions: <%= Permissions::ALL.to_json %>
+
+sunrise_cashier:
+  society: sunrise
+  name: Cashier
+  permissions: <%= Permissions::STARTER_ROLES.fetch("Cashier").to_json %>
+
+sunrise_staff_manager:
+  society: sunrise
+  name: Staff Manager
+  permissions: ["users.manage", "reports.view"]
+
+lakeview_admin:
+  society: lakeview
+  name: Admin
+  system: true
+  permissions: <%= Permissions::ALL.to_json %>

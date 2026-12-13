@@ -1,11 +1,13 @@
 class Role < ApplicationRecord
-  belongs_to :society
+  include SocietyOwned
   has_many :users, dependent: :restrict_with_error
 
   validates :name, presence: true, uniqueness: { scope: :society_id }
   validate :permissions_are_known
 
   def can?(key) = permissions.include?(key.to_s)
+
+  def grantable_by?(user) = (permissions - user.role.permissions).empty?
 
   # Copies the starter roles into a new society and returns them by name.
   def self.seed_defaults_for!(society)

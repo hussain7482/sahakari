@@ -1,5 +1,5 @@
 class RateSlab < ApplicationRecord
-  belongs_to :society
+  include SocietyOwned
   enum :deposit_type, { fixed: "fixed", recurring: "recurring" }
 
   validates :period_months, numericality: { only_integer: true, greater_than: 0 },

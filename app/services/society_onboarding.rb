@@ -16,8 +16,6 @@ class SocietyOnboarding
   end
 
   def call
-    password = SecureRandom.alphanumeric(12)
-
     ActiveRecord::Base.transaction do
       society = Society.create!(@society_params)
       Ledger.seed_defaults_for!(society, @opening_balances)
@@ -26,11 +24,10 @@ class SocietyOnboarding
         society.rate_slabs.create!(deposit_type: type, period_months: months, annual_rate: rate)
       end
       roles = Role.seed_defaults_for!(society)
-      admin = society.users.create!(
-        username: @admin_username, password: password,
-        role: roles.fetch("Admin"), must_change_password: true
+      admin, temporary_password = society.users.create_with_temporary_password!(
+        username: @admin_username, role: roles.fetch("Admin")
       )
-      Result.new(society: society, admin: admin, temporary_password: password)
+      Result.new(society: society, admin: admin, temporary_password: temporary_password)
     end
   end
 end

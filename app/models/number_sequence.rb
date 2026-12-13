@@ -1,5 +1,5 @@
 class NumberSequence < ApplicationRecord
-  belongs_to :society
+  include SocietyOwned
   PREFIXES = %w[M FD RD LN V].freeze
 
   validates :prefix, inclusion: { in: PREFIXES }, uniqueness: { scope: :society_id }

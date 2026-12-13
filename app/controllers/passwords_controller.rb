@@ -2,6 +2,7 @@ class PasswordsController < AuthenticatedController
   def password_change_exempt? = true
 
   def update
+    skip_authorization
     user = Current.user
     unless user.authenticate(params.require(:current_password))
       return render json: { error: "wrong_current_password" }, status: :unprocessable_entity
