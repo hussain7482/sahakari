@@ -5,6 +5,10 @@ Rails.application.routes.draw do
   resource :session, only: %i[create destroy]
   resource :me, only: :show, controller: "me"
   resource :password, only: :update
+  resources :users, only: %i[index show create update] do
+    resource :password_reset, only: :create, module: :users
+  end
+  resources :roles, only: :index
 
   # Our own team: sign in, then create and manage societies.
   namespace :platform do

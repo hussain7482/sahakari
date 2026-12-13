@@ -1,0 +1,9 @@
+sunrise:
+  name: Sunrise Sahakari
+  code: sunrise
+  books_start_date: 2026-04-01
+
+lakeview:
+  name: Lakeview Sahakari
+  code: lakeview
+  books_start_date: 2026-04-01

@@ -1,0 +1,28 @@
+<% password_digest = BCrypt::Password.create(SessionTestHelper::FIXTURE_PASSWORD, cost: BCrypt::Engine::MIN_COST) %>
+sunrise_admin:
+  society: sunrise
+  role: sunrise_admin
+  username: sunrise.admin
+  password_digest: <%= password_digest %>
+  must_change_password: false
+
+sunrise_cashier:
+  society: sunrise
+  role: sunrise_cashier
+  username: sunrise.cashier
+  password_digest: <%= password_digest %>
+  must_change_password: false
+
+sunrise_staff_manager:
+  society: sunrise
+  role: sunrise_staff_manager
+  username: sunrise.manager
+  password_digest: <%= password_digest %>
+  must_change_password: false
+
+lakeview_admin:
+  society: lakeview
+  role: lakeview_admin
+  username: lakeview.admin
+  password_digest: <%= password_digest %>
+  must_change_password: false

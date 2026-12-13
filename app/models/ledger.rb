@@ -1,5 +1,5 @@
 class Ledger < ApplicationRecord
-  belongs_to :society
+  include SocietyOwned
   enum :ledger_type, { asset: "asset", liability: "liability", income: "income", expense: "expense" }
   enum :subtype, { cash: "cash", bank: "bank" }, prefix: true
 
