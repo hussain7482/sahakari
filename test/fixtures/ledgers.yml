@@ -1,0 +1,62 @@
+sunrise_cash:
+  society: sunrise
+  code: L-cash
+  name: Cash in Hand
+  ledger_type: asset
+  subtype: cash
+  system_locked: true
+  opening_balance: 5000
+
+sunrise_repairs:
+  society: sunrise
+  code: L-repairs
+  name: Repairs
+  ledger_type: expense
+  manual_entry_allowed: true
+
+lakeview_cash:
+  society: lakeview
+  code: L-cash
+  name: Cash in Hand
+  ledger_type: asset
+  subtype: cash
+  system_locked: true
+
+sunrise_bank:
+  society: sunrise
+  code: L-bank
+  name: Bank
+  ledger_type: asset
+  subtype: bank
+  system_locked: true
+
+sunrise_admission:
+  society: sunrise
+  code: L-admission
+  name: Admission Fees
+  ledger_type: income
+  system_locked: true
+  manual_entry_allowed: true
+
+sunrise_fd:
+  society: sunrise
+  code: L-fd
+  name: Members' Fixed Deposits
+  ledger_type: liability
+  system_locked: true
+
+sunrise_share:
+  society: sunrise
+  code: L-share
+  name: Share Capital
+  ledger_type: liability
+  system_locked: true
+  manual_entry_allowed: true
+
+sunrise_deposit_interest:
+  society: sunrise
+  code: L-depint
+  name: Interest on Deposits
+  ledger_type: expense
+  system_locked: true
+  manual_entry_allowed: true

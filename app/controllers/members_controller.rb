@@ -1,4 +1,6 @@
 class MembersController < AuthenticatedController
+  include MoneyLedgerParam
+
   before_action :set_member, only: %i[show update]
 
   def index
@@ -9,13 +11,16 @@ class MembersController < AuthenticatedController
   end
 
   def show
-    render json: member_json(@member)
+    render json: member_json(@member).merge(
+      savings: { share_money: @member.share_money, fixed_deposits: @member.fixed_deposits.running.sum(:amount) }
+    )
   end
 
   def create
     member = authorize Current.society.members.new
     authorize_kyc_changes(member)
-    member.update!(permitted_attributes(member))
+    member.assign_attributes(permitted_attributes(member))
+    params[:joining].present? ? join_with_money(member) : member.save!
     render json: member_json(member), status: :created
   end
 
@@ -26,6 +31,12 @@ class MembersController < AuthenticatedController
   end
 
   private
+    def join_with_money(member)
+      joining = params.expect(joining: %i[share_money admission_fee pay_ledger_id])
+      member.join!(share_money: joining.fetch(:share_money, 0), admission_fee: joining.fetch(:admission_fee, 0),
+                   pay_ledger: money_ledger(joining[:pay_ledger_id]), received_by: Current.user)
+    end
+
     def set_member
       @member = authorize policy_scope(Member).find(params[:id])
     end
@@ -35,10 +46,13 @@ class MembersController < AuthenticatedController
     end
 
     def member_json(member)
-      show_kyc = policy(member).view_kyc?
-      member.as_json(except: %i[society_id aadhaar_number pan_number]).merge(
-        aadhaar_number: show_kyc ? member.aadhaar_number : member.masked_aadhaar_number,
-        pan_number: show_kyc ? member.pan_number : member.masked_pan_number
-      )
+      member.as_json(except: [ :society_id, *MemberPolicy::KYC_ATTRIBUTES ]).merge(kyc_json(member))
+    end
+
+    def kyc_json(member)
+      return MemberPolicy::KYC_ATTRIBUTES.index_with { |attribute| member.public_send(attribute) } if policy(member).view_kyc?
+
+      MemberPolicy::KYC_ATTRIBUTES.index_with { |attribute| member.masked_kyc(attribute) }
+                                  .merge(aadhaar_number: member.masked_aadhaar_number)
     end
 end

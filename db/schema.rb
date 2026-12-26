@@ -10,9 +10,32 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_13_065323) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_26_200001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "fixed_deposits", force: :cascade do |t|
+    t.bigint "society_id", null: false
+    t.bigint "member_id", null: false
+    t.string "deposit_number", null: false
+    t.decimal "amount", precision: 14, scale: 2, null: false
+    t.decimal "annual_rate", precision: 5, scale: 2, null: false
+    t.decimal "early_closure_rate_cut", precision: 5, scale: 2, null: false
+    t.integer "period_months", null: false
+    t.date "start_date", null: false
+    t.date "maturity_date", null: false
+    t.decimal "maturity_amount", precision: 18, scale: 2, null: false
+    t.date "closed_on"
+    t.boolean "closed_early", default: false, null: false
+    t.decimal "paid_interest", precision: 18, scale: 2
+    t.decimal "paid_amount", precision: 18, scale: 2
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["member_id"], name: "index_fixed_deposits_on_member_id"
+    t.index ["society_id", "closed_on", "maturity_date"], name: "idx_on_society_id_closed_on_maturity_date_69bcbbbefd"
+    t.index ["society_id", "deposit_number"], name: "index_fixed_deposits_on_society_id_and_deposit_number", unique: true
+    t.check_constraint "amount > 0::numeric", name: "fixed_deposits_amount_positive"
+  end
 
   create_table "ledgers", force: :cascade do |t|
     t.bigint "society_id", null: false
@@ -52,6 +75,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_065323) do
     t.string "status", default: "active", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "membership_type", default: "regular", null: false
+    t.string "marital_status"
+    t.string "alternate_phone"
+    t.string "occupation"
+    t.string "income_range"
+    t.string "village"
+    t.string "taluk"
+    t.string "district"
+    t.string "state"
+    t.string "voter_id_number"
+    t.string "ration_card_number"
+    t.string "bank_name"
+    t.string "bank_account_number"
+    t.string "bank_ifsc"
+    t.date "nominee_date_of_birth"
+    t.string "nominee_phone"
+    t.string "nominee_guardian_name"
     t.index ["society_id", "aadhaar_number"], name: "index_members_on_society_id_and_aadhaar_number", unique: true, where: "(aadhaar_number IS NOT NULL)"
     t.index ["society_id", "member_number"], name: "index_members_on_society_id_and_member_number", unique: true
     t.index ["society_id", "pan_number"], name: "index_members_on_society_id_and_pan_number", unique: true, where: "(pan_number IS NOT NULL)"
@@ -137,6 +177,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_065323) do
     t.boolean "sample_data", default: false, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "local_name"
+    t.text "local_address"
     t.index ["code"], name: "index_societies_on_code", unique: true
   end
 
@@ -150,11 +192,49 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_065323) do
     t.datetime "last_sign_in_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "name"
     t.index ["role_id"], name: "index_users_on_role_id"
     t.index ["society_id", "username"], name: "index_users_on_society_id_and_username", unique: true
     t.index ["society_id"], name: "index_users_on_society_id"
   end
 
+  create_table "voucher_entries", force: :cascade do |t|
+    t.bigint "society_id", null: false
+    t.bigint "voucher_id", null: false
+    t.bigint "ledger_id", null: false
+    t.decimal "debit", precision: 14, scale: 2, default: "0.0", null: false
+    t.decimal "credit", precision: 14, scale: 2, default: "0.0", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["ledger_id"], name: "index_voucher_entries_on_ledger_id"
+    t.index ["society_id"], name: "index_voucher_entries_on_society_id"
+    t.index ["voucher_id"], name: "index_voucher_entries_on_voucher_id"
+    t.check_constraint "debit > 0::numeric AND credit = 0::numeric OR credit > 0::numeric AND debit = 0::numeric", name: "voucher_entries_one_sided"
+  end
+
+  create_table "vouchers", force: :cascade do |t|
+    t.bigint "society_id", null: false
+    t.bigint "created_by_id", null: false
+    t.bigint "reversal_of_id"
+    t.string "voucher_number", null: false
+    t.string "kind", null: false
+    t.date "voucher_date", null: false
+    t.string "narration", null: false
+    t.decimal "amount", precision: 14, scale: 2, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "source_type"
+    t.bigint "source_id"
+    t.index ["created_by_id"], name: "index_vouchers_on_created_by_id"
+    t.index ["reversal_of_id"], name: "index_vouchers_on_reversal_of_id", unique: true
+    t.index ["society_id", "voucher_date", "id"], name: "index_vouchers_on_society_id_and_voucher_date_and_id"
+    t.index ["society_id", "voucher_number"], name: "index_vouchers_on_society_id_and_voucher_number", unique: true
+    t.index ["source_type", "source_id"], name: "index_vouchers_on_source"
+    t.check_constraint "amount > 0::numeric", name: "vouchers_amount_positive"
+  end
+
+  add_foreign_key "fixed_deposits", "members"
+  add_foreign_key "fixed_deposits", "societies"
   add_foreign_key "ledgers", "societies"
   add_foreign_key "members", "societies"
   add_foreign_key "number_sequences", "societies"
@@ -162,4 +242,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_065323) do
   add_foreign_key "roles", "societies"
   add_foreign_key "users", "roles"
   add_foreign_key "users", "societies"
+  add_foreign_key "voucher_entries", "ledgers"
+  add_foreign_key "voucher_entries", "societies"
+  add_foreign_key "voucher_entries", "vouchers"
+  add_foreign_key "vouchers", "societies"
+  add_foreign_key "vouchers", "users", column: "created_by_id"
+  add_foreign_key "vouchers", "vouchers", column: "reversal_of_id"
 end

@@ -1,10 +1,34 @@
 class Ledger < ApplicationRecord
   include SocietyOwned
-  enum :ledger_type, { asset: "asset", liability: "liability", income: "income", expense: "expense" }
-  enum :subtype, { cash: "cash", bank: "bank" }, prefix: true
+  enum :ledger_type, { asset: "asset", liability: "liability", income: "income", expense: "expense" }, validate: true
+  enum :subtype, { cash: "cash", bank: "bank" }, prefix: true, validate: { allow_nil: true }
+
+  has_many :voucher_entries, dependent: :restrict_with_error
+
+  scope :holding_money, -> { where(active: true).where.not(subtype: nil) }
+  scope :with_net_debit, -> {
+    select("ledgers.*", "(SELECT COALESCE(SUM(debit - credit), 0) FROM voucher_entries " \
+                        "WHERE voucher_entries.ledger_id = ledgers.id) AS net_debit")
+  }
+
+  CODE_PREFIX = "L"
+  FIXED_DEPOSITS = "L-fd"
+  DEPOSIT_INTEREST = "L-depint"
+  SHARE_CAPITAL = "L-share"
+  ADMISSION_FEES = "L-admission"
+  OPENING_BALANCE_LIMIT = 1_000_000_000_000
+
+  normalizes :name, with: ->(name) { name.to_s.squish }
 
   validates :code, :name, presence: true
   validates :code, uniqueness: { scope: :society_id }
+  validates :name, uniqueness: { scope: :society_id, case_sensitive: false }
+  validates :opening_balance, numericality: { greater_than: -OPENING_BALANCE_LIMIT, less_than: OPENING_BALANCE_LIMIT }
+  validate :only_assets_hold_money
+  validate :built_in_name_is_fixed, on: :update
+
+  before_validation :prepare_custom_ledger, on: :create, unless: :system_locked?
+  before_destroy :ensure_deletable
 
   # code, name, type, subtype, manual entry allowed
   BUILT_IN = [
@@ -39,4 +63,34 @@ class Ledger < ApplicationRecord
       )
     end
   end
+
+  def holds_money? = subtype.present?
+
+  def open_to_manual_entry? = active? && (holds_money? || manual_entry_allowed?)
+
+  def on_natural_side(net_debit) = asset? || expense? ? net_debit : -net_debit
+
+  def balance
+    opening_balance + on_natural_side(has_attribute?(:net_debit) ? self[:net_debit] : voucher_entries.net_debit)
+  end
+
+  private
+    def prepare_custom_ledger
+      self.code ||= NumberSequence.next_number!(society, CODE_PREFIX)
+      self.manual_entry_allowed = subtype.nil?
+    end
+
+    def only_assets_hold_money
+      errors.add(:subtype, "is only for asset ledgers") if subtype.present? && !asset?
+    end
+
+    def built_in_name_is_fixed
+      errors.add(:name, "cannot be changed for a built-in ledger") if system_locked? && will_save_change_to_name?
+    end
+
+    def ensure_deletable
+      errors.add(:base, "Built-in ledgers cannot be deleted") if system_locked?
+      errors.add(:base, "Set the opening balance to zero before deleting this ledger") unless opening_balance.zero?
+      throw :abort if errors.any?
+    end
 end

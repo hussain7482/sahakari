@@ -10,6 +10,17 @@ Rails.application.routes.draw do
   end
   resources :roles, only: :index
   resources :members, only: %i[index show create update]
+  resource :settings, only: %i[show update]
+  resources :ledgers, only: %i[index show create update destroy] do
+    resource :statement, only: :show, module: :ledgers
+  end
+  resources :vouchers, only: %i[index show create] do
+    resource :reversal, only: :create, module: :vouchers
+  end
+  resources :fixed_deposits, only: %i[index show create] do
+    resource :quote, only: :show, module: :fixed_deposits
+    resource :closure, only: :create, module: :fixed_deposits
+  end
 
   # Our own team: sign in, then create and manage societies.
   namespace :platform do

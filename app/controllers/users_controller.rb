@@ -14,6 +14,7 @@ class UsersController < AuthenticatedController
     authorize User
     user, temporary_password = Current.society.users.create_with_temporary_password!(
       username: params.require(:user).require(:username),
+      name: params.dig(:user, :name).presence,
       role: society_role(params.require(:user).require(:role_id))
     )
     render json: { user: user_json(user), temporary_password: temporary_password }, status: :created
@@ -30,7 +31,7 @@ class UsersController < AuthenticatedController
     end
 
     def user_params
-      attributes = params.require(:user).permit(:active, :role_id).to_h
+      attributes = params.require(:user).permit(:name, :active, :role_id).to_h
       attributes[:role] = society_role(attributes.delete("role_id")) if attributes.key?("role_id")
       attributes
     end
@@ -40,7 +41,7 @@ class UsersController < AuthenticatedController
     end
 
     def user_json(user)
-      user.as_json(only: %i[id username active must_change_password last_sign_in_at])
+      user.as_json(only: %i[id name username active must_change_password last_sign_in_at])
           .merge(role: user.role.as_json(only: %i[id name]))
     end
 end

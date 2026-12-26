@@ -5,7 +5,7 @@ class MeController < AuthenticatedController
     skip_authorization
     user, society = Current.user, Current.society
     render json: {
-      user: { id: user.id, username: user.username, must_change_password: user.must_change_password? },
+      user: { id: user.id, name: user.name, username: user.username, must_change_password: user.must_change_password? },
       role: { name: user.role.name, permissions: user.role.permissions },
       society: { id: society.id, name: society.name, code: society.code }
     }

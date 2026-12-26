@@ -7,3 +7,18 @@ lakeview_members:
   society: lakeview
   prefix: M
   last_value: 1
+
+sunrise_ledgers:
+  society: sunrise
+  prefix: L
+  last_value: 0
+
+sunrise_vouchers:
+  society: sunrise
+  prefix: V
+  last_value: 0
+
+sunrise_fixed_deposits:
+  society: sunrise
+  prefix: FD
+  last_value: 0

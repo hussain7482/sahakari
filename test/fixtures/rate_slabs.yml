@@ -1,0 +1,17 @@
+sunrise_fixed_year:
+  society: sunrise
+  deposit_type: fixed
+  period_months: 12
+  annual_rate: 7.5
+
+sunrise_recurring_year:
+  society: sunrise
+  deposit_type: recurring
+  period_months: 12
+  annual_rate: 6.5
+
+lakeview_fixed_year:
+  society: lakeview
+  deposit_type: fixed
+  period_months: 12
+  annual_rate: 8
