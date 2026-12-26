@@ -6,8 +6,8 @@ class MembersController < AuthenticatedController
   def index
     authorize Member
     members = policy_scope(Member).order(:member_number)
-    members = members.search(params[:q]) if params[:q].present?
-    render_paginated(members) { |member| member_json(member) }
+    members = members.search(params[:q], full_kyc: policy(Member).view_kyc?) if params[:q].present?
+    render_paginated(members) { |member| member_json(member).merge(matched_on: member.matched_on(params[:q])) }
   end
 
   def show
@@ -49,7 +49,7 @@ class MembersController < AuthenticatedController
     end
 
     def member_json(member)
-      member.as_json(except: [ :society_id, *MemberPolicy::KYC_ATTRIBUTES ]).merge(kyc_json(member))
+      member.as_json(except: [ :society_id, :aadhaar_last_four, *MemberPolicy::KYC_ATTRIBUTES ]).merge(kyc_json(member))
     end
 
     def kyc_json(member)

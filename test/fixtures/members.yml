@@ -5,6 +5,7 @@ sunrise_ramesh:
   guardian_name: Suresh Patil
   phone: "9876543210"
   aadhaar_number: "123456789012"
+  aadhaar_last_four: "9012"
   pan_number: ABCDE1234F
   joined_on: 2026-04-10
 

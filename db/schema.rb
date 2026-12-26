@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_27_090000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_27_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -212,6 +212,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_090000) do
     t.date "nominee_date_of_birth"
     t.string "nominee_phone"
     t.string "nominee_guardian_name"
+    t.string "aadhaar_last_four"
+    t.index ["society_id", "aadhaar_last_four"], name: "index_members_on_society_id_and_aadhaar_last_four"
     t.index ["society_id", "aadhaar_number"], name: "index_members_on_society_id_and_aadhaar_number", unique: true, where: "(aadhaar_number IS NOT NULL)"
     t.index ["society_id", "member_number"], name: "index_members_on_society_id_and_member_number", unique: true
     t.index ["society_id", "pan_number"], name: "index_members_on_society_id_and_pan_number", unique: true, where: "(pan_number IS NOT NULL)"

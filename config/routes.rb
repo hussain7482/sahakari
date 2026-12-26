@@ -5,6 +5,7 @@ Rails.application.routes.draw do
   resource :session, only: %i[create destroy]
   resource :me, only: :show, controller: "me"
   resource :dashboard, only: :show
+  resource :search, only: :show
   resource :password, only: :update
   resources :users, only: %i[index show create update] do
     resource :password_reset, only: :create, module: :users

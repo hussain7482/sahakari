@@ -53,11 +53,22 @@ class Member < ApplicationRecord
   before_validation -> { self.joined_on ||= Date.current }, on: :create
   before_create :assign_member_number
 
-  scope :search, ->(query) {
-    pattern = "%#{sanitize_sql_like(query.to_s.strip)}%"
-    where("members.full_name ILIKE :pattern OR members.member_number ILIKE :pattern OR members.phone LIKE :pattern",
-          pattern: pattern)
+  before_save -> { self.aadhaar_last_four = aadhaar_number&.last(VISIBLE_KYC_DIGITS) }, if: :will_save_change_to_aadhaar_number?
+
+  scope :search, ->(query, full_kyc: false) {
+    text = query.to_s.strip
+    digits = digits_in(text)
+    matches = where("members.full_name ILIKE :pattern OR members.member_number ILIKE :pattern OR members.village ILIKE :pattern",
+                    pattern: "%#{sanitize_sql_like(text)}%")
+    matches = matches.or(where("members.phone LIKE ?", "%#{digits}%")) if digits
+    matches = matches.or(where(aadhaar_last_four: digits)) if digits&.length == VISIBLE_KYC_DIGITS
+    next matches unless full_kyc
+
+    matches = matches.or(where(aadhaar_number: digits)) if digits&.match?(AADHAAR_FORMAT)
+    text.upcase.match?(PAN_FORMAT) ? matches.or(where(pan_number: text.upcase)) : matches
   }
+
+  def self.digits_in(text) = (text.gsub(/\D/, "") if text.match?(/\A\d[\d\s-]*\z/))
 
   def join!(share_money:, admission_fee:, pay_ledger:, received_by:)
     amounts = { share_money: Voucher.parse_amount(share_money), admission_fee: Voucher.parse_amount(admission_fee) }
@@ -66,6 +77,15 @@ class Member < ApplicationRecord
       save!
       post_joining_voucher!(amounts, pay_ledger, received_by) if amounts.values.sum.positive?
     end
+  end
+
+  def matched_on(query)
+    text = query.to_s.strip
+    digits = self.class.digits_in(text)
+    return "pan" if pan_number && text.upcase == pan_number
+    return unless digits
+    return "aadhaar" if [ aadhaar_number, aadhaar_last_four ].compact.include?(digits)
+    "phone" if phone&.include?(digits)
   end
 
   def share_money = account_balance(Ledger::SHARE_CAPITAL)
