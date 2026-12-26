@@ -20,6 +20,8 @@ class User < ApplicationRecord
 
   delegate :can?, to: :role
 
+  scope :active_admins, -> { where(active: true, role: Role.where(system: true)) }
+
   def self.sign_in(society_code:, username:, password:)
     society = Society.find_by(code: society_code, active: true)
     user = authenticate_by(society: society, username: username, password: password, active: true)

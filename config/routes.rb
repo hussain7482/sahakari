@@ -49,6 +49,10 @@ Rails.application.routes.draw do
   # Our own team: sign in, then create and manage societies.
   namespace :platform do
     resource :session, only: %i[create destroy]
-    resources :societies, only: %i[index show create update]
+    resources :societies, only: %i[index show create update] do
+      resources :admins, only: :index do
+        resource :password_reset, only: :create, module: :admins
+      end
+    end
   end
 end
