@@ -6,6 +6,8 @@ class FixedDeposit < ApplicationRecord
   LEDGER_CODE = Ledger::FIXED_DEPOSITS
   DUE_SOON_PERIOD = 30.days
 
+  has_many :loans, dependent: :restrict_with_error
+
   validates :amount, numericality: { greater_than: 0, less_than: AMOUNT_LIMIT }
 
   scope :due_soon, -> { running.where(maturity_date: Date.current..DUE_SOON_PERIOD.from_now.to_date) }
@@ -31,6 +33,12 @@ class FixedDeposit < ApplicationRecord
 
     grown_amount = QuarterlyInterest.after_days(amount, reduced_rate, (on - start_date).to_i).round(2)
     TermDeposit::Quote.new(amount, grown_amount - amount, reduced_rate, true)
+  end
+
+  def ensure_closable!(date)
+    running_loan = loans.running.first
+    errors.add(:base, "Loan #{running_loan.loan_number} against this deposit must be repaid first") if running_loan
+    super
   end
 
   def undo_voucher!(_voucher)

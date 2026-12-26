@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_26_210000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_26_220000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -54,6 +54,50 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_210000) do
     t.index ["society_id", "ledger_type"], name: "index_ledgers_on_society_id_and_ledger_type"
     t.index ["society_id", "subtype"], name: "index_ledgers_on_society_id_and_subtype"
     t.index ["society_id"], name: "index_ledgers_on_society_id"
+  end
+
+  create_table "loan_repayments", force: :cascade do |t|
+    t.bigint "society_id", null: false
+    t.bigint "loan_id", null: false
+    t.bigint "voucher_id", null: false
+    t.date "paid_on", null: false
+    t.decimal "amount", precision: 14, scale: 2, null: false
+    t.decimal "interest", precision: 14, scale: 2, null: false
+    t.decimal "principal", precision: 14, scale: 2, null: false
+    t.decimal "unpaid_interest", precision: 14, scale: 2, default: "0.0", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["loan_id"], name: "index_loan_repayments_on_loan_id"
+    t.index ["society_id"], name: "index_loan_repayments_on_society_id"
+    t.index ["voucher_id"], name: "index_loan_repayments_on_voucher_id"
+    t.check_constraint "amount > 0::numeric AND amount = (interest + principal)", name: "loan_repayments_amount_split"
+  end
+
+  create_table "loans", force: :cascade do |t|
+    t.bigint "society_id", null: false
+    t.bigint "member_id", null: false
+    t.bigint "fixed_deposit_id"
+    t.string "loan_number", null: false
+    t.string "loan_type", null: false
+    t.decimal "principal", precision: 14, scale: 2, null: false
+    t.decimal "annual_rate", precision: 5, scale: 2, null: false
+    t.integer "period_months", null: false
+    t.decimal "emi", precision: 14, scale: 2, null: false
+    t.date "start_date", null: false
+    t.date "end_date", null: false
+    t.decimal "outstanding", precision: 14, scale: 2, null: false
+    t.decimal "unpaid_interest", precision: 14, scale: 2, default: "0.0", null: false
+    t.decimal "total_repaid", precision: 18, scale: 2, default: "0.0", null: false
+    t.date "interest_paid_until", null: false
+    t.date "closed_on"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["fixed_deposit_id"], name: "index_loans_on_fixed_deposit_id", unique: true, where: "(closed_on IS NULL)"
+    t.index ["member_id"], name: "index_loans_on_member_id"
+    t.index ["society_id", "closed_on", "end_date"], name: "index_loans_on_society_id_and_closed_on_and_end_date"
+    t.index ["society_id", "loan_number"], name: "index_loans_on_society_id_and_loan_number", unique: true
+    t.check_constraint "outstanding >= 0::numeric AND outstanding <= principal", name: "loans_outstanding_within_principal"
+    t.check_constraint "principal > 0::numeric", name: "loans_principal_positive"
   end
 
   create_table "members", force: :cascade do |t|
@@ -274,6 +318,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_210000) do
   add_foreign_key "fixed_deposits", "members"
   add_foreign_key "fixed_deposits", "societies"
   add_foreign_key "ledgers", "societies"
+  add_foreign_key "loan_repayments", "loans"
+  add_foreign_key "loan_repayments", "societies"
+  add_foreign_key "loan_repayments", "vouchers"
+  add_foreign_key "loans", "fixed_deposits"
+  add_foreign_key "loans", "members"
+  add_foreign_key "loans", "societies"
   add_foreign_key "members", "societies"
   add_foreign_key "number_sequences", "societies"
   add_foreign_key "rate_slabs", "societies"

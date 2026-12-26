@@ -67,3 +67,19 @@ sunrise_rd:
   name: Members' Recurring Deposits
   ledger_type: liability
   system_locked: true
+
+sunrise_loans:
+  society: sunrise
+  code: L-loans
+  name: Loans to Members
+  ledger_type: asset
+  system_locked: true
+  manual_entry_allowed: true
+
+sunrise_loan_interest:
+  society: sunrise
+  code: L-loanint
+  name: Interest on Loans
+  ledger_type: income
+  system_locked: true
+  manual_entry_allowed: true

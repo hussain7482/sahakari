@@ -14,6 +14,8 @@ class Ledger < ApplicationRecord
   CODE_PREFIX = "L"
   FIXED_DEPOSITS = "L-fd"
   RECURRING_DEPOSITS = "L-rd"
+  LOANS = "L-loans"
+  LOAN_INTEREST = "L-loanint"
   DEPOSIT_INTEREST = "L-depint"
   SHARE_CAPITAL = "L-share"
   ADMISSION_FEES = "L-admission"

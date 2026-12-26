@@ -13,7 +13,8 @@ class MembersController < AuthenticatedController
   def show
     render json: member_json(@member).merge(
       savings: { share_money: @member.share_money, fixed_deposits: @member.fixed_deposits.running.sum(:amount),
-                 recurring_deposits: @member.recurring_deposits.saved_amount }
+                 recurring_deposits: @member.recurring_deposits.saved_amount },
+      loans_outstanding: @member.loans.running.sum(:outstanding)
     )
   end
 

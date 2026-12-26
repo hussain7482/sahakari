@@ -10,16 +10,10 @@ module TermDeposit
   end
 
   included do
-    include SocietyOwned
-
-    belongs_to :member
-    has_many :vouchers, as: :source, dependent: :restrict_with_error
+    include MemberAccount
 
     validates :annual_rate, numericality: { greater_than_or_equal_to: 0, less_than_or_equal_to: 100 }
     validates :period_months, numericality: { only_integer: true, in: 1..MAX_PERIOD_MONTHS }
-    validates :start_date, presence: true
-    validate :start_date_within_books, on: :create
-    validate :member_is_active, on: :create
 
     before_create :fix_terms
 
@@ -82,26 +76,9 @@ module TermDeposit
 
     def deposits_ledger = society.built_in_ledger(self.class::LEDGER_CODE)
 
-    def post_voucher!(created_by, date, narration, entries)
-      Voucher.post!(society: society, created_by: created_by, voucher_date: date, narration: narration, entries: entries, source: self)
-    end
-
     def payout_entries(payout, pay_ledger)
       entries = [ { ledger: deposits_ledger, debit: payout.principal }, { ledger: pay_ledger, credit: payout.total } ]
       entries << { ledger: society.built_in_ledger(Ledger::DEPOSIT_INTEREST), debit: payout.interest } if payout.interest.positive?
       entries
-    end
-
-    def start_date_within_books
-      problem = start_date && society.books_date_problem(start_date)
-      errors.add(:start_date, problem) if problem
-    end
-
-    def member_is_active
-      errors.add(:member, "is not an active member") unless member&.active?
-    end
-
-    def raise_if_errors!
-      raise ActiveRecord::RecordInvalid, self if errors.any?
     end
 end

@@ -27,3 +27,8 @@ sunrise_recurring_deposits:
   society: sunrise
   prefix: RD
   last_value: 0
+
+sunrise_loans:
+  society: sunrise
+  prefix: LN
+  last_value: 0

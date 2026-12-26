@@ -73,7 +73,7 @@ class Voucher < ApplicationRecord
         narration: [ "Reversal of #{voucher_number}", reason.presence ].compact.join(": "),
         entries: entries.includes(:ledger).map(&:reversed_attributes)
       )
-      source.undo_voucher!(self) if source.is_a?(TermDeposit)
+      source.undo_voucher!(self) if source.respond_to?(:undo_voucher!)
       reversal
     end
   end
