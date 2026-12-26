@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_26_200001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_26_210000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -131,6 +131,44 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_200001) do
     t.index ["society_id"], name: "index_rate_slabs_on_society_id"
   end
 
+  create_table "recurring_deposit_installments", force: :cascade do |t|
+    t.bigint "society_id", null: false
+    t.bigint "recurring_deposit_id", null: false
+    t.bigint "voucher_id", null: false
+    t.integer "number", null: false
+    t.date "paid_on", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["recurring_deposit_id", "number"], name: "index_rd_installments_on_deposit_and_number", unique: true
+    t.index ["society_id"], name: "index_recurring_deposit_installments_on_society_id"
+    t.index ["voucher_id"], name: "index_recurring_deposit_installments_on_voucher_id"
+  end
+
+  create_table "recurring_deposits", force: :cascade do |t|
+    t.bigint "society_id", null: false
+    t.bigint "member_id", null: false
+    t.string "deposit_number", null: false
+    t.decimal "monthly_amount", precision: 14, scale: 2, null: false
+    t.decimal "annual_rate", precision: 5, scale: 2, null: false
+    t.decimal "early_closure_rate_cut", precision: 5, scale: 2, null: false
+    t.integer "period_months", null: false
+    t.integer "paid_count", default: 0, null: false
+    t.date "start_date", null: false
+    t.date "maturity_date", null: false
+    t.decimal "maturity_amount", precision: 18, scale: 2, null: false
+    t.date "closed_on"
+    t.boolean "closed_early", default: false, null: false
+    t.decimal "paid_interest", precision: 18, scale: 2
+    t.decimal "paid_amount", precision: 18, scale: 2
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["member_id"], name: "index_recurring_deposits_on_member_id"
+    t.index ["society_id", "closed_on", "maturity_date"], name: "idx_on_society_id_closed_on_maturity_date_cc3fdaf257"
+    t.index ["society_id", "deposit_number"], name: "index_recurring_deposits_on_society_id_and_deposit_number", unique: true
+    t.check_constraint "monthly_amount > 0::numeric", name: "recurring_deposits_amount_positive"
+    t.check_constraint "paid_count >= 0 AND paid_count <= period_months", name: "recurring_deposits_paid_count_in_period"
+  end
+
   create_table "roles", force: :cascade do |t|
     t.bigint "society_id", null: false
     t.string "name", null: false
@@ -239,6 +277,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_200001) do
   add_foreign_key "members", "societies"
   add_foreign_key "number_sequences", "societies"
   add_foreign_key "rate_slabs", "societies"
+  add_foreign_key "recurring_deposit_installments", "recurring_deposits"
+  add_foreign_key "recurring_deposit_installments", "societies"
+  add_foreign_key "recurring_deposit_installments", "vouchers"
+  add_foreign_key "recurring_deposits", "members"
+  add_foreign_key "recurring_deposits", "societies"
   add_foreign_key "roles", "societies"
   add_foreign_key "users", "roles"
   add_foreign_key "users", "societies"

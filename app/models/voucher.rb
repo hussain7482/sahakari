@@ -68,11 +68,13 @@ class Voucher < ApplicationRecord
   def reverse!(created_by:, reason: nil)
     transaction do
       lock!
-      self.class.post!(
+      reversal = self.class.post!(
         society: society, created_by: created_by, voucher_date: Date.current, reversal_of: self, source: source,
         narration: [ "Reversal of #{voucher_number}", reason.presence ].compact.join(": "),
         entries: entries.includes(:ledger).map(&:reversed_attributes)
       )
+      source.undo_voucher!(self) if source.is_a?(TermDeposit)
+      reversal
     end
   end
 
@@ -107,8 +109,5 @@ class Voucher < ApplicationRecord
 
     def reversal_is_allowed
       errors.add(:reversal_of_id, "is itself a reversal") if reversal_of&.reversal_of_id
-      return unless reversal_of && source.is_a?(FixedDeposit)
-
-      errors.add(:base, "Close #{source.deposit_number} instead of reversing its voucher")
     end
 end

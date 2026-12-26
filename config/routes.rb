@@ -21,6 +21,11 @@ Rails.application.routes.draw do
     resource :quote, only: :show, module: :fixed_deposits
     resource :closure, only: :create, module: :fixed_deposits
   end
+  resources :recurring_deposits, only: %i[index show create] do
+    resource :quote, only: :show, module: :recurring_deposits
+    resource :closure, only: :create, module: :recurring_deposits
+    resources :collections, only: :create, module: :recurring_deposits
+  end
 
   # Our own team: sign in, then create and manage societies.
   namespace :platform do

@@ -7,6 +7,7 @@ class Society < ApplicationRecord
   has_many :members, dependent: :restrict_with_error
   has_many :vouchers, dependent: :restrict_with_error
   has_many :fixed_deposits, dependent: :restrict_with_error
+  has_many :recurring_deposits, dependent: :restrict_with_error
 
   normalizes :code, with: ->(code) { code.to_s.strip.downcase }
 

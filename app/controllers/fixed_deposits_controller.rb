@@ -1,6 +1,6 @@
 class FixedDepositsController < AuthenticatedController
-  include FixedDepositResponses
   include MoneyLedgerParam
+  include TermDepositResponses
 
   def index
     authorize FixedDeposit

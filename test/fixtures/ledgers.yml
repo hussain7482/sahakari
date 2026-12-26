@@ -60,3 +60,10 @@ sunrise_deposit_interest:
   ledger_type: expense
   system_locked: true
   manual_entry_allowed: true
+
+sunrise_rd:
+  society: sunrise
+  code: L-rd
+  name: Members' Recurring Deposits
+  ledger_type: liability
+  system_locked: true

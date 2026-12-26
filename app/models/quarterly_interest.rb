@@ -13,7 +13,7 @@ module QuarterlyInterest
 
   def self.grow(principal, annual_rate, years)
     quarterly_rate = annual_rate.to_f / 100 / QUARTERS_PER_YEAR
-    (principal.to_f * (1 + quarterly_rate)**(QUARTERS_PER_YEAR * years)).to_d.round(2)
+    (principal.to_f * (1 + quarterly_rate)**(QUARTERS_PER_YEAR * years)).to_d
   end
   private_class_method :grow
 end
