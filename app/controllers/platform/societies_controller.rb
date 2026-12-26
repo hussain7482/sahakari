@@ -22,7 +22,7 @@ module Platform
       result = SocietyOnboarding.new(
         society_params: body.permit(*SOCIETY_FIELDS),
         admin_username: params.require(:admin_username),
-        opening_balances: params.fetch(:opening_balances, {}).permit!.to_h
+        opening_balances: params.fetch(:opening_balances, {}).permit(*Ledger::BUILT_IN.map(&:first)).to_h
       ).call
 
       render json: {

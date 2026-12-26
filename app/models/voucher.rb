@@ -10,12 +10,14 @@ class Voucher < ApplicationRecord
   belongs_to :created_by, class_name: "User"
   belongs_to :reversal_of, class_name: "Voucher", optional: true
   belongs_to :source, polymorphic: true, optional: true
+  belongs_to :member, optional: true
   has_one :reversal, class_name: "Voucher", foreign_key: :reversal_of_id, inverse_of: :reversal_of
   has_many :entries, -> { order(:id) }, class_name: "VoucherEntry", inverse_of: :voucher, validate: false
 
   normalizes :narration, with: ->(narration) { narration.to_s.squish }
 
   before_validation :summarize_entries, on: :create
+  before_validation -> { self.member ||= source.is_a?(Member) ? source : source&.member }, on: :create
   before_create :assign_voucher_number
 
   validates :narration, :voucher_date, presence: true
@@ -67,14 +69,20 @@ class Voucher < ApplicationRecord
 
   def reverse!(created_by:, reason: nil)
     transaction do
+      reversal = post_reversal!(created_by: created_by, reason: reason)
+      source.undo_voucher!(self) if source.respond_to?(:undo_voucher!)
+      reversal
+    end
+  end
+
+  def post_reversal!(created_by:, reason: nil)
+    transaction do
       lock!
-      reversal = self.class.post!(
-        society: society, created_by: created_by, voucher_date: Date.current, reversal_of: self, source: source,
+      self.class.post!(
+        society: society, created_by: created_by, voucher_date: Date.current, reversal_of: self, source: source, member: member,
         narration: [ "Reversal of #{voucher_number}", reason.presence ].compact.join(": "),
         entries: entries.includes(:ledger).map(&:reversed_attributes)
       )
-      source.undo_voucher!(self) if source.respond_to?(:undo_voucher!)
-      reversal
     end
   end
 

@@ -15,10 +15,12 @@ class Ledger < ApplicationRecord
   FIXED_DEPOSITS = "L-fd"
   RECURRING_DEPOSITS = "L-rd"
   LOANS = "L-loans"
+  SAVINGS = "L-savings"
   LOAN_INTEREST = "L-loanint"
   DEPOSIT_INTEREST = "L-depint"
   SHARE_CAPITAL = "L-share"
   ADMISSION_FEES = "L-admission"
+  MEMBER_BALANCES = [ SAVINGS, SHARE_CAPITAL ].freeze
   OPENING_BALANCE_LIMIT = 1_000_000_000_000
 
   normalizes :name, with: ->(name) { name.to_s.squish }
@@ -42,6 +44,7 @@ class Ledger < ApplicationRecord
     [ "L-computers",  "Computers & Equipment",        "asset",     nil,    true ],
     [ "L-fd",         "Members' Fixed Deposits",      "liability", nil,    false ],
     [ "L-rd",         "Members' Recurring Deposits",  "liability", nil,    false ],
+    [ "L-savings",    "Members' Savings Accounts",   "liability", nil,    false ],
     [ "L-share",      "Share Capital",                "liability", nil,    true ],
     [ "L-reserve",    "Reserve Fund",                 "liability", nil,    true ],
     [ "L-loanint",    "Interest on Loans",            "income",    nil,    true ],
@@ -70,6 +73,12 @@ class Ledger < ApplicationRecord
   def holds_money? = subtype.present?
 
   def open_to_manual_entry? = active? && (holds_money? || manual_entry_allowed?)
+
+  def member_balance? = MEMBER_BALANCES.include?(code)
+
+  def open_to_member_vouchers?
+    member_balance? || (open_to_manual_entry? && !holds_money? && code != LOANS)
+  end
 
   def on_natural_side(net_debit) = asset? || expense? ? net_debit : -net_debit
 

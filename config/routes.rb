@@ -30,6 +30,14 @@ Rails.application.routes.draw do
     resource :quote, only: :show, module: :loans
     resources :repayments, only: :create, module: :loans
   end
+  resources :loan_applications, only: %i[index show create update destroy] do
+    resource :sanction, only: :create, module: :loan_applications
+    resource :rejection, only: %i[create destroy], module: :loan_applications
+  end
+  resources :member_vouchers, only: %i[index show create update destroy] do
+    collection { resource :cover, only: :show, module: :member_vouchers }
+    resource :payment, only: :create, module: :member_vouchers
+  end
 
   # Our own team: sign in, then create and manage societies.
   namespace :platform do

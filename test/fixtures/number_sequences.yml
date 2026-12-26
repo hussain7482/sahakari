@@ -32,3 +32,13 @@ sunrise_loans:
   society: sunrise
   prefix: LN
   last_value: 0
+
+sunrise_member_vouchers:
+  society: sunrise
+  prefix: MV
+  last_value: 0
+
+sunrise_loan_applications:
+  society: sunrise
+  prefix: LA
+  last_value: 0

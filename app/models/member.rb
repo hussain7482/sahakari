@@ -15,6 +15,8 @@ class Member < ApplicationRecord
   has_many :fixed_deposits, dependent: :restrict_with_error
   has_many :recurring_deposits, dependent: :restrict_with_error
   has_many :loans, dependent: :restrict_with_error
+  has_many :loan_applications, dependent: :restrict_with_error
+  has_many :member_vouchers, dependent: :restrict_with_error
   has_many :vouchers, as: :source, dependent: :restrict_with_error
 
   enum :status, { active: "active", closed: "closed" }
@@ -66,8 +68,12 @@ class Member < ApplicationRecord
     end
   end
 
-  def share_money
-    VoucherEntry.joins(:ledger, :voucher).where(vouchers: { source: self }, ledgers: { code: Ledger::SHARE_CAPITAL })
+  def share_money = account_balance(Ledger::SHARE_CAPITAL)
+
+  def savings_balance = account_balance(Ledger::SAVINGS)
+
+  def account_balance(ledger_code)
+    VoucherEntry.joins(:ledger, :voucher).where(vouchers: { member_id: id }, ledgers: { code: ledger_code })
                 .sum("voucher_entries.credit - voucher_entries.debit")
   end
 

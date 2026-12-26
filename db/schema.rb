@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_26_220000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_26_230002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -56,6 +56,54 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_220000) do
     t.index ["society_id"], name: "index_ledgers_on_society_id"
   end
 
+  create_table "loan_applications", force: :cascade do |t|
+    t.bigint "society_id", null: false
+    t.bigint "member_id", null: false
+    t.bigint "fixed_deposit_id"
+    t.bigint "loan_id"
+    t.string "application_number", null: false
+    t.string "status", default: "pending", null: false
+    t.string "loan_type", null: false
+    t.decimal "amount", precision: 14, scale: 2, null: false
+    t.integer "period_months", null: false
+    t.decimal "annual_rate", precision: 5, scale: 2, null: false
+    t.date "application_date", null: false
+    t.string "purpose", null: false
+    t.string "business_name"
+    t.string "community"
+    t.text "work_address"
+    t.decimal "monthly_income", precision: 14, scale: 2, default: "0.0", null: false
+    t.decimal "family_income", precision: 14, scale: 2, default: "0.0", null: false
+    t.decimal "monthly_expenses", precision: 14, scale: 2, default: "0.0", null: false
+    t.decimal "eligible_amount", precision: 14, scale: 2, default: "0.0", null: false
+    t.text "security"
+    t.text "report"
+    t.string "sanctioned_by"
+    t.date "sanctioned_on"
+    t.text "rejection_reason"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["fixed_deposit_id"], name: "index_loan_applications_on_fixed_deposit_id"
+    t.index ["loan_id"], name: "index_loan_applications_on_loan_id", unique: true
+    t.index ["member_id"], name: "index_loan_applications_on_member_id"
+    t.index ["society_id", "application_number"], name: "index_loan_applications_on_society_id_and_application_number", unique: true
+    t.index ["society_id", "status"], name: "index_loan_applications_on_society_id_and_status"
+  end
+
+  create_table "loan_guarantors", force: :cascade do |t|
+    t.bigint "society_id", null: false
+    t.bigint "loan_application_id", null: false
+    t.bigint "member_id"
+    t.string "name", null: false
+    t.string "phone"
+    t.text "address"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["loan_application_id"], name: "index_loan_guarantors_on_loan_application_id"
+    t.index ["member_id"], name: "index_loan_guarantors_on_member_id"
+    t.index ["society_id"], name: "index_loan_guarantors_on_society_id"
+  end
+
   create_table "loan_repayments", force: :cascade do |t|
     t.bigint "society_id", null: false
     t.bigint "loan_id", null: false
@@ -98,6 +146,34 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_220000) do
     t.index ["society_id", "loan_number"], name: "index_loans_on_society_id_and_loan_number", unique: true
     t.check_constraint "outstanding >= 0::numeric AND outstanding <= principal", name: "loans_outstanding_within_principal"
     t.check_constraint "principal > 0::numeric", name: "loans_principal_positive"
+  end
+
+  create_table "member_vouchers", force: :cascade do |t|
+    t.bigint "society_id", null: false
+    t.bigint "member_id", null: false
+    t.bigint "account_ledger_id", null: false
+    t.bigint "pay_ledger_id", null: false
+    t.bigint "posted_voucher_id"
+    t.string "voucher_number", null: false
+    t.string "voucher_type", null: false
+    t.string "status", default: "pending", null: false
+    t.date "voucher_date", null: false
+    t.date "paid_on"
+    t.string "account_number"
+    t.decimal "amount", precision: 14, scale: 2, null: false
+    t.jsonb "notes", default: {}, null: false
+    t.string "cheque_number"
+    t.string "narration"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_ledger_id"], name: "index_member_vouchers_on_account_ledger_id"
+    t.index ["member_id"], name: "index_member_vouchers_on_member_id"
+    t.index ["pay_ledger_id"], name: "index_member_vouchers_on_pay_ledger_id"
+    t.index ["posted_voucher_id"], name: "index_member_vouchers_on_posted_voucher_id"
+    t.index ["society_id", "paid_on"], name: "index_member_vouchers_on_society_id_and_paid_on"
+    t.index ["society_id", "voucher_date"], name: "index_member_vouchers_on_society_id_and_voucher_date"
+    t.index ["society_id", "voucher_number"], name: "index_member_vouchers_on_society_id_and_voucher_number", unique: true
+    t.check_constraint "amount > 0::numeric", name: "member_vouchers_amount_positive"
   end
 
   create_table "members", force: :cascade do |t|
@@ -307,7 +383,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_220000) do
     t.datetime "updated_at", null: false
     t.string "source_type"
     t.bigint "source_id"
+    t.bigint "member_id"
     t.index ["created_by_id"], name: "index_vouchers_on_created_by_id"
+    t.index ["member_id"], name: "index_vouchers_on_member_id"
     t.index ["reversal_of_id"], name: "index_vouchers_on_reversal_of_id", unique: true
     t.index ["society_id", "voucher_date", "id"], name: "index_vouchers_on_society_id_and_voucher_date_and_id"
     t.index ["society_id", "voucher_number"], name: "index_vouchers_on_society_id_and_voucher_number", unique: true
@@ -318,12 +396,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_220000) do
   add_foreign_key "fixed_deposits", "members"
   add_foreign_key "fixed_deposits", "societies"
   add_foreign_key "ledgers", "societies"
+  add_foreign_key "loan_applications", "fixed_deposits"
+  add_foreign_key "loan_applications", "loans"
+  add_foreign_key "loan_applications", "members"
+  add_foreign_key "loan_applications", "societies"
+  add_foreign_key "loan_guarantors", "loan_applications"
+  add_foreign_key "loan_guarantors", "members"
+  add_foreign_key "loan_guarantors", "societies"
   add_foreign_key "loan_repayments", "loans"
   add_foreign_key "loan_repayments", "societies"
   add_foreign_key "loan_repayments", "vouchers"
   add_foreign_key "loans", "fixed_deposits"
   add_foreign_key "loans", "members"
   add_foreign_key "loans", "societies"
+  add_foreign_key "member_vouchers", "ledgers", column: "account_ledger_id"
+  add_foreign_key "member_vouchers", "ledgers", column: "pay_ledger_id"
+  add_foreign_key "member_vouchers", "members"
+  add_foreign_key "member_vouchers", "societies"
+  add_foreign_key "member_vouchers", "vouchers", column: "posted_voucher_id"
   add_foreign_key "members", "societies"
   add_foreign_key "number_sequences", "societies"
   add_foreign_key "rate_slabs", "societies"
@@ -338,6 +428,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_220000) do
   add_foreign_key "voucher_entries", "ledgers"
   add_foreign_key "voucher_entries", "societies"
   add_foreign_key "voucher_entries", "vouchers"
+  add_foreign_key "vouchers", "members"
   add_foreign_key "vouchers", "societies"
   add_foreign_key "vouchers", "users", column: "created_by_id"
   add_foreign_key "vouchers", "vouchers", column: "reversal_of_id"

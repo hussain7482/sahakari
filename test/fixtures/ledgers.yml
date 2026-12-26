@@ -83,3 +83,10 @@ sunrise_loan_interest:
   ledger_type: income
   system_locked: true
   manual_entry_allowed: true
+
+sunrise_savings:
+  society: sunrise
+  code: L-savings
+  name: Members' Savings Accounts
+  ledger_type: liability
+  system_locked: true
