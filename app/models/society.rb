@@ -34,6 +34,11 @@ class Society < ApplicationRecord
 
   def built_in_ledger(code) = ledgers.find_by!(code: code)
 
+  def financial_year_start(date)
+    year = date.month >= financial_year_start_month ? date.year : date.year - 1
+    Date.new(year, financial_year_start_month, 1)
+  end
+
   def books_date_problem(date)
     return "cannot be in the future" if date.future?
 

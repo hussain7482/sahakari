@@ -22,7 +22,7 @@ services:
       - key: HTTP_PORT
         value: "10000"
       - key: CORS_ALLOWED_ORIGINS
-        value: https://sahakaritest.netlify.app
+        value: https://sahakaritest.netlify.app,http://localhost:3000
       - key: SECRET_KEY_BASE
         generateValue: true
       - key: ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY

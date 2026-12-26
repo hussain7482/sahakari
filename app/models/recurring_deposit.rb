@@ -19,6 +19,10 @@ class RecurringDeposit < ApplicationRecord
 
   scope :by_next_due, -> { order(Arel.sql("paid_count >= period_months, #{NEXT_DUE_DATE_SQL}, recurring_deposits.id")) }
 
+  scope :with_dues, -> {
+    active.where(sanitize_sql_array([ "#{DUE_COUNT_SQL} > 0", { month_end: Date.current.end_of_month } ]))
+  }
+
   def self.summary
     { counts: state_counts, saved: saved_amount, to_collect: to_collect }
   end
