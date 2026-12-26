@@ -1,21 +1,20 @@
 class ProfitAndLoss
-  def initialize(society, from:, to:)
+  attr_reader :from, :to
+
+  def initialize(society, to:, from: nil)
     @society = society
     @from = from
     @to = to
   end
 
-  def net = opening_net - entries_net_debit
+  def income = @income ||= totals_for("income")
+  def expense = @expense ||= totals_for("expense")
+  def net = income.total - expense.total
 
   private
-    def entries_net_debit
-      VoucherEntry.joins(:ledger).where(society: @society, ledgers: { ledger_type: %w[income expense] })
-                  .between(@from, @to).net_debit
+    def totals_for(ledger_type)
+      LedgerTotals.new(@society, ledger_type: ledger_type, from: @from, to: @to, include_opening: covers_books_start?)
     end
 
-    def opening_net
-      return 0.to_d unless @society.books_start_date.between?(@from, @to)
-      openings = @society.ledgers.where(ledger_type: %w[income expense]).group(:ledger_type).sum(:opening_balance)
-      openings.fetch("income", 0.to_d) - openings.fetch("expense", 0.to_d)
-    end
+    def covers_books_start? = @from.nil? || @society.books_start_date.between?(@from, @to)
 end

@@ -40,6 +40,11 @@ Rails.application.routes.draw do
     resource :payment, only: :create, module: :member_vouchers
   end
 
+  namespace :reports do
+    resource :profit_and_loss, only: :show
+    resource :balance_sheet, only: :show
+  end
+
   # Our own team: sign in, then create and manage societies.
   namespace :platform do
     resource :session, only: %i[create destroy]
