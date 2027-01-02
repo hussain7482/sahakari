@@ -51,4 +51,4 @@ end
 
 gem "pundit", "~> 2.5"
 
-gem "pagy", "~> 43.8"
+gem "pagy", "~> 43.9"
